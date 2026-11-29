@@ -17,6 +17,20 @@ NCU SE6005 2026 軟體工程期末專題。老師匯入填空式學習單（Guid
 7. **兩套開發方法、同一個產品**：與 OpenSpec 組程式碼逐字相同，共用文件由 `make gate-parity` 逐位元組比對（[`docs/parity.md`](docs/parity.md)）。
 8. **AI 代理開發，但有紀律**：變更分 S／B／C 三檔決定評審深度，門禁附「錯時會紅」的負例，S／B 檔附人工驗證紀錄（[`CLAUDE.md`](CLAUDE.md)、[`docs/workflow.md`](docs/workflow.md)、[`docs/manual-verification.md`](docs/manual-verification.md)）。
 
+## SpecKit 組怎麼組織規格（和 OpenSpec 組的差別）
+
+兩組做的是同一個產品，差別在規格怎麼長出來、放在哪裡：
+
+| | SpecKit 組（本 repo） | OpenSpec 組（[`software_fin-openspec`](../software_fin-openspec)） |
+|---|---|---|
+| 一張卡的流程 | constitution → specify＋PlantUML 圖 → clarify → plan → tasks → analyze → implement | proposal → design → specs（增量）→ tasks → apply → archive |
+| 行為規格放哪 | **按功能**各自一份 `specs/<編號>-<卡名>/spec.md`，不另併成總規格 | **按能力**累積在主規格 `openspec/specs/`（12 個能力）；卡合入後封存並把增量併進主規格 |
+| 卡放哪 | [`specs/<編號>-<卡名>/`](specs/)（`spec.md`、`plan.md`、`research.md`、`data-model.md`、`contracts/`、`tasks.md`、`verification.md`），編號即順序 | 進行中在 `openspec/changes/<卡名>/`，完成後移到 `openspec/changes/archive/<日期>-<卡名>/` |
+| 決策怎麼寫 | [憲章](.specify/memory/constitution.md)統一約束，每卡 `plan.md` 過憲章檢查、`research.md` 記取捨；**Diagram First**：先畫組件／類別／時序圖再寫程式 | proposal 首屏 3–5 行決策摘要、design 每條決策帶「證偽欄」 |
+| 專屬門禁 | `make gate-speckit`（憲章填妥）、`gate-diagrams`／`gate-diagrams-syntax`（每張圖有 PNG、語法正確） | `make gate-openspec`：全部卡與主規格嚴格驗證 |
+
+所以在本 repo：想知道某個功能怎麼運作、為什麼這樣做，直接看該功能的 `specs/<編號>-<卡名>/`，再對照 [`diagrams/`](diagrams/) 同編號的三張圖；**沒有一份合併後的總規格**，跨功能的行為以後面編號的卡為準（例如 `001-app-skeleton` 寫 2–12 組，`010-team-limit-50` 把上限改成 50）。
+
 ## 功能一覽
 
 全部已合入 `dev`。每項的行為規格、計畫、任務與驗證紀錄在 `specs/<編號>-<卡名>/`，PlantUML 圖在 [`diagrams/`](diagrams/)，人工驗證步驟在 [`docs/manual-verification.md`](docs/manual-verification.md) 對應場次；卡片總表見 [`docs/parity.md`](docs/parity.md) §4。
@@ -58,21 +72,23 @@ NCU SE6005 2026 軟體工程期末專題。老師匯入填空式學習單（Guid
 | 老師身分保護 | 老師頁只能在本機開，公開網址打老師端點一律拒絕；金鑰載入後自網址列移除（只存本分頁）；金鑰錯誤時顯示「老師金鑰錯誤」與重開方式 | [`015`](specs/015-teacher-key-hidden/)、[`016`](specs/016-teacher-key-error/) |
 | 啟動即用 | `start.cmd` 缺 uv／Node.js 時詢問以 winget 代裝；自動開老師頁；「開始前的設定」清單；Google 設定精靈（免手編 `.env`、免重啟） | [`017`](specs/017-easy-setup/) |
 
-尚未實作：CSV 匯出（X-02）、公平順位（X-03），見 [`docs/parity.md`](docs/parity.md) §4。
+CSV 匯出（X-02）：已實作，但目前只合入 `main`（[PR #46](https://github.com/yue083139/software_fin-speckit/pull/46)），**尚未同步回 `dev`**，所以本分支看不到 `specs/021-csv-export/` 與按鈕；同步後補進上表。公平順位（X-03）尚未實作。見 [`docs/parity.md`](docs/parity.md) §4。
 
 ## Demo 影片與影片沒展示到的部分
 
-Demo 影片：[2026 軟體工程 期末專題 Vibe Coding 課堂搶答系統－19 組（SpecKit）](https://www.youtube.com/watch?v=lkOLuUTmWgw)（4:34）。
+Demo 影片：[2026 軟體工程 期末專題 Vibe Coding 課堂搶答系統－19 組（SpecKit）](https://www.youtube.com/watch?v=lkOLuUTmWgw)（4:34）。姊妹組影片：[OpenSpec 版](https://www.youtube.com/watch?v=vVF74uxCOWo)（4:28）。
 
 影片展示的是**經典搶答**一輪：開始前的設定三項 → 手機掃 QR code → 從 Google 試算表匯入 4 題（口頭帶過 xlsx 備援）→ 第 3 題設雙倍分數、組數設 50、口頭帶過「釋放」→ 第 1 組（電腦）與第 2 組（手機）作答，老師表即時出現答案與順位、右上角跳出搶答快訊 → 結束搶答、領獎台 → 第 1 題第 1 順位按「答錯」、改由第 2 順位得分並按「答對」鎖定 → 匯出到 Google 試算表 → 重置活動。
 
-下列功能與細節影片**沒有展示**或只帶過，請照連結的文件與人工驗證場次確認：
+和 OpenSpec 版影片的分工：本片有示範**雙倍分數**與「開始前的設定」清單，但沒打開匯出後的副本；OpenSpec 版有**打開匯出副本**、說明老師金鑰並逐一介紹三種模式，但沒示範雙倍分數。兩片都沒有實際跑只計對錯、時間計分與組隊。
+
+下列功能與細節本片**沒有展示**或只帶過，請照連結的文件與人工驗證場次確認：
 
 | 沒展示到的 | 怎麼用／行為 | 看哪裡 |
 |---|---|---|
-| SpecKit 開發流程本身 | 影片只在開場提到 SpecKit；憲章、各功能 spec／plan／tasks、PlantUML 組件／類別／時序圖、圖碼一致性核對都在 repo 裡 | [`.specify/memory/constitution.md`](.specify/memory/constitution.md)、[`specs/`](specs/)（各功能 `verification.md`）、[`diagrams/`](diagrams/)、[`docs/workflow.md`](docs/workflow.md) |
+| SpecKit 開發流程本身 | 影片只在開場提到 SpecKit；憲章、各功能 spec／plan／tasks、PlantUML 組件／類別／時序圖、圖碼一致性核對都在 repo 裡 | 上方「SpecKit 組怎麼組織規格」；[`.specify/memory/constitution.md`](.specify/memory/constitution.md)、[`specs/`](specs/)（各功能 `verification.md`）、[`diagrams/`](diagrams/)、[`docs/workflow.md`](docs/workflow.md) |
 | 啟動與第一次設定 | 雙擊 `start.cmd`（缺 uv／Node.js 時詢問代裝）→ 自動開老師頁；Google 設定精靈六步、貼上用戶端 ID／密鑰立即生效；「找不到 cloudflared」時的安裝指令 | 本檔「開始使用」第 1–3 步；人工驗證場次 H |
-| 匯出後的 Google 試算表 | 影片按了「匯出到 Google 試算表」但沒打開副本：答案寫在「<原標題>_作答情況」副本的填空格，題組寫在每個子題標籤右邊，原試算表不動；另可「下載 xlsx（備援）」 | 本檔「一場活動」第 6 步；[`specs/010-guided-notes-sheets-sync/`](specs/010-guided-notes-sheets-sync/)；人工驗證場次 A |
+| 匯出後的 Google 試算表 | 本片按了「匯出到 Google 試算表」但沒打開副本（OpenSpec 版有打開）：答案寫在「<原標題>_作答情況」副本的填空格，題組寫在每個子題標籤右邊，原試算表不動；另可「下載 xlsx（備援）」 | 本檔「一場活動」第 6 步；[`specs/010-guided-notes-sheets-sync/`](specs/010-guided-notes-sheets-sync/)；人工驗證場次 A |
 | 只計對錯模式 | 結束後進「判定中」，老師逐筆標正確／錯誤；匯入檔有參考答案欄時可「採用全部建議」 | [`specs/006-game-mode-framework/`](specs/006-game-mode-framework/)；人工驗證場次 B |
 | 時間計分模式 | 影片只切到這個選項又切回：老師逐題開放、每題 5–120 秒伺服器計時、可提早結束；答越快分越高；每題揭曉後公開名次（不含他組答案與分數） | [`specs/008-mode-timed-scoring/`](specs/008-mode-timed-scoring/)、[`docs/trd-game-modes.md`](docs/trd-game-modes.md)；人工驗證場次 D |
 | 組隊 | 影片沒勾「組隊」：一組最多 6 台、第二台起憑 6 碼邀請碼加入，搶答開始與釋放時換碼；組內任一人送出代表全組；搶答中組員看得到本組草稿 | [`specs/009-team-mode/`](specs/009-team-mode/)；人工驗證場次 E |
