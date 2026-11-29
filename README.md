@@ -70,7 +70,7 @@ NCU SE6005 2026 軟體工程期末專題。老師匯入填空式學習單（Guid
 | 功能 | 說明 | 規格 |
 |---|---|---|
 | 手機掃 QR code | 老師頁一鍵「開啟手機連線」（Cloudflare 快速通道），QR code 換成公開網址，手機用 4G 也能連 | [`014`](specs/014-student-qr/)、[`017`](specs/017-easy-setup/) |
-| 老師身分保護 | 老師頁只能在本機開，公開網址打老師端點一律拒絕；金鑰載入後自網址列移除（只存本分頁）；金鑰錯誤時顯示「老師金鑰錯誤」與重開方式 | [`015`](specs/015-teacher-key-hidden/)、[`016`](specs/016-teacher-key-error/) |
+| 老師身分保護 | 老師頁只能在本機開，公開網址打老師端點一律拒絕；金鑰載入後自網址列移除（只存本分頁）；金鑰錯誤時顯示「老師金鑰錯誤」與重開方式 | [`014`](specs/014-student-qr/)、[`015`](specs/015-teacher-key-hidden/)、[`016`](specs/016-teacher-key-error/) |
 | 啟動即用 | `start.cmd` 缺 uv／Node.js 時詢問以 winget 代裝；自動開老師頁；「開始前的設定」清單；Google 設定精靈（免手編 `.env`、免重啟） | [`017`](specs/017-easy-setup/) |
 
 尚未實作：公平順位（X-03）。見 [`docs/parity.md`](docs/parity.md) §4。
@@ -98,7 +98,7 @@ Demo 影片：[2026 軟體工程 期末專題 Vibe Coding 課堂搶答系統－1
 | 作答規則細節 | 每組每題只能送一次、送出後不可改；題組一次送出全部子題；答案 ≤200 字、不可空白；同題同時送出時以伺服器收到的先後為準 | [`specs/003-buzz-answering/`](specs/003-buzz-answering/) |
 | 答對／答錯檢查的其他情況 | 全部順位都答錯時該題沒有得主；按錯可「重設本題」；沒檢查的題維持最快者得主；匯出跟著檢查結果 | 本檔「一場活動」第 5 步；[`specs/012-answer-review/`](specs/012-answer-review/) |
 | 釋放裝置 | 影片只口頭提到：未開組隊時一組只能一台，裝置關掉或選錯組後，由老師在「組別與裝置」區按「釋放」 | [`specs/001-app-skeleton/`](specs/001-app-skeleton/)；本檔「常見問題」 |
-| 老師身分保護 | 老師頁只能在本機（`127.0.0.1`）開，手機連線的公開網址打老師端點一律拒絕；金鑰載入後自網址列移除；金鑰錯誤時顯示「老師金鑰錯誤」與重開方式 | [`specs/015-teacher-key-hidden/`](specs/015-teacher-key-hidden/)、[`specs/016-teacher-key-error/`](specs/016-teacher-key-error/)；人工驗證場次 G |
+| 老師身分保護 | 老師頁只能在本機（`127.0.0.1`）開，手機連線的公開網址打老師端點一律拒絕；金鑰載入後自網址列移除；金鑰錯誤時顯示「老師金鑰錯誤」與重開方式 | [`specs/014-student-qr/`](specs/014-student-qr/)、[`specs/015-teacher-key-hidden/`](specs/015-teacher-key-hidden/)、[`specs/016-teacher-key-error/`](specs/016-teacher-key-error/)；人工驗證場次 F、G |
 | 領獎台彩帶與快訊細節 | 影片有出現領獎台與一則快訊但沒說明：領獎台出現時灑一次彩帶；快訊 3 秒、最多疊 4 則 | [`specs/018-results-podium/`](specs/018-results-podium/)、[`specs/019-live-feed/`](specs/019-live-feed/)、[`specs/020-podium-confetti/`](specs/020-podium-confetti/)；人工驗證場次 I–K |
 | 使用限制 | 伺服器重啟即清空活動與 Google 登入（結束後先匯出）；搶答結束前勿改動副本版面；每次重啟手機連線網址都會變 | 本檔「一場活動」末段「限制」 |
 
